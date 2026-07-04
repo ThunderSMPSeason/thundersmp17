@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thunder SMP - Matrix Hub</title>
+    <style>
+        :root {
+            --bg-overlay: rgba(5, 7, 10, 0.92);
+            --bg-card: rgba(14, 18, 26, 0.96);
+            --bg-input: rgba(8, 10, 15, 0.95);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            
+            /* 🌈 STAFF RANK COLORS 🌈 */
+            --clr-owner: #ffaa00;
+            --clr-coowner: #a855f7;
+            --clr-sr-admin: #ef4444;
+            --clr-admin: #f87171;
+            --clr-sr-mod: #3b82f6;
+            --clr-mod: #60a5fa;
+            --clr-jr-mod: #06b6d4;
+            --clr-sr-staff: #f59e0b;
+            --clr-helper: #10b981;
+            --clr-trial: #a3e635;
+        }
+
+        body {
+            background-color: #020617;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 🌲 AMBIENT CAMPING BACKGROUND ENGINE 🌲 */
+        .ambient-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(to top, #011c10 0%, #040811 100%);
+        }
+
+        .sky-canopy {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40vh;
+            background: linear-gradient(transparent, rgba(1, 12, 6, 0.85));
+            clip-path: polygon(0% 80%, 15% 65%, 28% 75%, 45% 55%, 62% 70%, 78% 60%, 90% 72%, 100% 65%, 100% 100%, 0% 100%);
+            opacity: 0.25;
+        }
+
+        .camp-scene {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .bonfire {
+            width: 30px;
+            height: 35px;
+            background: #ff5500;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 40px 15px #ff7700, 0 0 80px 30px rgba(255,85,0,0.4);
+            animation: fireFlicker 0.15s infinite alternate;
+            position: relative;
+            z-index: 2;
+        }
+
+        .bonfire::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 25px;
+            background: #ffaa00;
+            bottom: 0;
+            left: 7px;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .camper {
+            width: 18px;
+            height: 38px;
+            background: #2e5c8a;
+            position: absolute;
+            bottom: 5px;
+            border-radius: 3px;
+        }
+        .camper-1 { left: 40px; background: #318a6e; transform: rotate(-5deg); }
+        .camper-2 { left: 80px; background: #a35626; transform: rotate(10deg); height: 35px; }
+        .camper-3 { right: 80px; background: #5c3b8e; transform: rotate(-8deg); height: 36px; } 
+        .camper-4 { right: 40px; background: #2b3942; transform: rotate(5deg); }
+
+        .spark-emitter {
+            position: absolute;
+            bottom: 40px;
+            width: 40px;
+            height: 150px;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            background: #ffaa00;
+            width: 4px;
+            height: 4px;
+            bottom: 0;
+            border-radius: 50%;
+            animation: floatUp 3s infinite linear;
+            opacity: 0;
+        }
+
+        @keyframes fireFlicker {
+            0% { transform: scale(0.95) skewX(-2deg); filter: brightness(0.9); }
+            100% { transform: scale(1.05) skewX(3deg); filter: brightness(1.2); }
+        }
+
+        @keyframes floatUp {
+            0% { bottom: 0; left: 15px; opacity: 1; transform: scale(1); }
+            50% { left: 25px; opacity: 0.8; }
+            100% { bottom: 130px; left: 5px; opacity: 0; transform: scale(0.3); }
+        }
+
+        .backdrop {
+            background: var(--bg-overlay);
+            min-height: 100vh;
+            padding: 30px 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Navbar Layout */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 16px 28px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .navbar-left-cluster {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .server-ip {
+            color: #ffaa00;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: rgba(255, 170, 0, 0.1);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 170, 0, 0.2);
+            font-size: 13px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .youtube-badge-container {
+            color: #ef4444;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            background: rgba(239, 68, 68, 0.08);
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .youtube-badge-container:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+        }
+
+        .navbar-right-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-home-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-home-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-secure-btn {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .admin-secure-btn:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .discord-brand-trigger {
+            background: #5865F2;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
+            text-decoration: none;
+        }
+        .discord-brand-trigger:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(88, 101, 242, 0.5);
+        }
+        .discord-icon-svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* Grid Framework Columns Dashboard Splitting Row */
+        .main-dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .central-display-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* 3 Large Header Cards Layout Options Engine Buttons */
+        .massive-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .huge-option-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        .huge-option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            transition: background 0.3s;
+        }
+
+        .huge-option-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 170, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(255, 170, 0, 0.1);
+        }
+
+        .huge-option-card.selected-card::before {
+            background: linear-gradient(90deg, #ffaa00, #fff);
+        }
+
+        .huge-option-card.selected-card {
+            border-color: rgba(255, 170, 0, 0.4);
+            background: rgba(26, 32, 44, 0.98);
+        }
+
+        .card-icon { font-size: 32px; margin-bottom: 12px; }
+        .huge-option-card h2 { margin: 0 0 8px 0; font-size: 21px; font-weight: 800; }
+        .huge-option-card p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+
+        /* General Inner Frame Elements Viewport */
+        .display-box {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        /* Form Controls Containers Panel */
+        .form-panel {
+            background: rgba(10, 12, 18, 0.6);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            margin-bottom: 30px;
+        }
+
+        .form-panel.team-accent { border-color: rgba(62, 142, 226, 0.25); }
+        .form-panel h3 { margin: 0 0 18px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+        
+        .input-field {
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-field:focus { border-color: #ffaa00; }
+        .submit-btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 700; text-transform: uppercase; cursor: pointer; margin-top: 15px; transition: all 0.2s; }
+        .submit-btn:disabled { background: #334155 !important; color: #64748b !important; cursor: not-allowed; }
+
+        /* Tables Shaders Core Content Rows Framework */
+        .grid-header-tier { display: grid; grid-template-columns: 80px 2.5fr 4fr; padding: 12px 20px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+        .row-item-tier { display: grid; grid-template-columns: 80px 2.5fr 4fr; align-items: center; background: rgba(255, 255, 255, 0.02); margin-bottom: 10px; padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.02); }
+        
+        /* 🛡️ UPGRADED SQUAD ROSTER TABLES GRID 🛡️ */
+        .grid-header-team { display: grid; grid-template-columns: 60px 1.8fr 1.5fr 1fr 3fr; padding: 12px 20px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+        .row-item-team { display: grid; grid-template-columns: 60px 1.8fr 1.5fr 1fr 3fr; align-items: center; background: rgba(255, 255, 255, 0.02); margin-bottom: 10px; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03); }
+
+        .rank { font-size: 20px; font-weight: 900; font-style: italic; }
+        .rank-1 { color: #ffaa00; }
+        .rank-2 { color: #cbd5e1; }
+
+        .profile { display: flex; align-items: center; gap: 14px; }
+        .avatar { width: 40px; height: 40px; border-radius: 6px; image-rendering: pixelated; }
+        .ign { font-weight: 700; font-size: 16px; }
+        .sub-info { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+        .badge-container { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .badge-ht { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-lt { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-member { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); font-size: 10px; padding: 3px 8px; }
+
+        /* Actions Nodes */
+        .join-team-btn { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; text-transform: uppercase; transition: all 0.2s; }
+        .join-team-btn:hover { background: #10b981; color: #fff; }
+
+        /* Event Arenas Layout Modules */
+        .arena-bracket-container { display: flex; flex-direction: column; gap: 20px; align-items: center; padding: 10px 0; }
+        .massive-bracket-btn { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(10, 12, 18, 0.8) 100%); border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 14px; width: 100%; padding: 25px; text-align: left; cursor: pointer; transition: all 0.25s ease; box-sizing: border-box; }
+        .massive-bracket-btn:hover { transform: scale(1.01); border-color: #ef4444; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2); }
+        .bracket-meta { font-size: 11px; text-transform: uppercase; color: #ef4444; font-weight: 800; margin-bottom: 5px; }
+        .bracket-title { font-size: 22px; font-weight: 800; margin: 0 0 8px 0; }
+        .bracket-desc { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+        /* 🏰 STAFF INFORMATION RIGHT PORTAL STRUCTURE 🏰 */
+        .staff-sidebar-panel {
+            background: var(--bg-card);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 800;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+            margin: 0 0 10px 0;
+        }
+
+        .staff-card-node {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .staff-card-node:hover {
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateX(3px);
+        }
+
+        .staff-role-badge {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .role-owner { background: rgba(255, 170, 0, 0.12); color: var(--clr-owner); border: 1px solid rgba(255,170,0,0.25); }
+        .role-coowner { background: rgba(168, 85, 247, 0.12); color: var(--clr-coowner); border: 1px solid rgba(168,85,247,0.25); }
+        .role-sradmin { background: rgba(239, 68, 68, 0.12); color: var(--clr-sr-admin); border: 1px solid rgba(239,68,68,0.25); }
+        .role-admin { background: rgba(248, 113, 113, 0.12); color: var(--clr-admin); border: 1px solid rgba(248,113,113,0.25); }
+        .role-srmod { background: rgba(59, 130, 246, 0.12); color: var(--clr-sr-mod); border: 1px solid rgba(59,130,246,0.25); }
+        .role-mod { background: rgba(96, 165, 250, 0.12); color: var(--clr-mod); border: 1px solid rgba(96,165,250,0.25); }
+        .role-jrmod { background: rgba(6, 182, 212, 0.12); color: var(--clr-jr-mod); border: 1px solid rgba(6,182,212,0.25); }
+        .role-srstaff { background: rgba(245, 158, 11, 0.12); color: var(--clr-sr-staff); border: 1px solid rgba(245,158,11,0.25); }
+        .role-helper { background: rgba(16, 185, 129, 0.12); color: var(--clr-helper); border: 1px solid rgba(16,185,129,0.25); }
+        .role-trial { background: rgba(163, 230, 53, 0.12); color: var(--clr-trial); border: 1px solid rgba(163,230,53,0.25); }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); font-style: italic; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="ambient-background">
+    <div class="sky-canopy"></div>
+    <div class="camp-scene">
+        <div class="camper camper-1"></div>
+        <div class="camper camper-2"></div>
+        <div class="bonfire"></div>
+        <div class="camper camper-3"></div>
+        <div class="camper camper-4"></div>
+        <div class="spark-emitter" id="sparks"></div>
+    </div>
+</div>
+
+<div class="backdrop">
+    <div class="container">
+        
+        <!-- Top Row Navbar -->
+        <div class="navbar">
+            <div class="navbar-left-cluster">
+                <div><span class="server-ip">⚡ IP: thundersmps17.gbnodes.host</span></div>
+                <div class="youtube-badge-container" onclick="triggerClickSound(); alert('YouTube Link Pending! Jab aapke paas link ho, aap code mein use attach kar sakte hain.')">
+                    <svg style="width:14px; height:14px; fill:currentColor;" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    <span>Official YouTube Channel</span>
+                </div>
+            </div>
+            
+            <div class="navbar-right-cluster">
+                <button class="nav-home-btn" onclick="triggerClickSound(); renderViewChannel('tier')">🏠 Home</button>
+                <button class="admin-secure-btn" id="adminLogBtn" onclick="triggerClickSound(); toggleAdminLogin()">⚙️ Admin Login</button>
+                
+                <a href="https://discord.gg/fxhHHzGVZ" target="_blank" class="discord-brand-trigger" onclick="triggerClickSound()">
+                    <svg class="discord-icon-svg" viewBox="0 0 127.14 96.36">
+                        <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.71-11,68.6,68.6,0,0,1-10.64-5.12c.91-.66,1.8-1.34,2.65-2a75.58,75.58,0,0,0,72.94,0c.85.69,1.74,1.37,2.65,2a68.41,68.41,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.71,11,105.54,105.54,0,0,0,31.05-18.83C130.4,49.22,124.55,26.41,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.92,46,53.72,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.16,46,96,53,91,65.69,84.69,65.69Z"/>
+                    </svg>
+                    <span>Join Discord</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-dashboard-grid">
+            <div class="central-display-flow">
+                
+                <div class="massive-options-grid">
+                    <div id="card-tier" class="huge-option-card selected-card" onclick="triggerClickSound(); renderViewChannel('tier')">
+                        <div class="card-icon">⚔️</div>
+                        <h2>Tier Leaderboard</h2>
+                        <p>Review skill tiers matrices, power ratings, and historical distributions.</p>
+                    </div>
+                    
+                    <div id="card-team" class="huge-option-card" onclick="triggerClickSound(); renderViewChannel('team')">
+                        <div class="card-icon">🛡️</div>
+                        <h2>Team Top</h2>
+                        <p>Track elite faction rosters data and register custom regional squads.</p>
+                    </div>
+
+                    <div id="card-endwar" class="huge-option-card" onclick="triggerClickSound(); renderViewChannel('endwar')">
+                        <div class="card-icon">👑</div>
+                        <h2>End War Winner</h2>
+                        <p>Launch massive server event brackets records and discover champions logs.</p>
+                    </div>
+                </div>
+
+                <div class="display-box">
+                    <div id="view-tier">
+                        <!-- Admin Control Module Form -->
+                        <div id="adminTierFormModule" class="form-panel hidden">
+                            <h3 style="color: #ef4444;">👑 Maker Module: Inject Nodes Data</h3>
+                            <form id="adminPlayerForm" onsubmit="addNodeViaAdminEngine(event)">
+                                <div class="form-grid">
+                                    <div class="input-group">
+                                        <label>Username / IGN</label>
+                                        <input type="text" id="adm-ign" class="input-field" placeholder="Username..." required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Inject Target Type</label>
+                                        <select id="adm-target-type" class="input-field" onchange="toggleFormFieldsBasedOnSelection()" required>
+                                            <option value="TIER">Player Skill Tier</option>
+                                            <option value="STAFF">Staff Account Rank</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group" id="field-player-mode">
+                                        <label>Target PvP Mode</label>
+                                        <select id="adm-mode" class="input-field">
+                                            <option value="BuildUHC">BuildUHC</option>
+                                            <option value="Mace">Mace</option>
+                                            <option value="Bow">Bow</option>
+                                            <option value="DiaSMP">DiaSMP</option>
+                                            <option value="Diapot">Diapot</option>
+                                            <option value="SMP Kit">SMP Kit</option>
+                                            <option value="Sword">Sword</option>
+                                            <option value="Nethpot">Nethpot</option>
+                                            <option value="Crystal">Crystal</option>
+                                            <option value="Lifesteal">Lifesteal</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group" id="field-player-tier">
+                                        <label>Rank Tier Rating</label>
+                                        <select id="adm-tier" class="input-field">
+                                            <option value="HT1">HT1 (30 Points)</option>
+                                            <option value="LT1">LT1 (25 Points)</option>
+                                            <option value="HT2">HT2 (20 Points)</option>
+                                            <option value="LT2">LT2 (15 Points)</option>
+                                            <option value="HT3">HT3 (10 Points)</option>
+                                            <option value="LT3">LT3 (5 Points)</option>
+                                            <option value="HT4">HT4 (3 Points)</option>
+                                            <option value="LT4">LT4 (2 Points)</option>
+                                            <option value="HT5">HT5 (1 Points)</option>
+                                            <option value="LT5">LT5 (0 Points)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="input-group hidden" id="field-staff-rank">
+                                        <label>Assign Staff Rank</label>
+                                        <select id="adm-staff-rank" class="input-field">
+                                            <option value="owner">Owner</option>
+                                            <option value="coowner">Co-Owner</option>
+                                            <option value="sradmin">Sr. Admin</option>
+                                            <option value="admin">Admin</option>
+                                            <option value="srmod">Sr. Mod</option>
+                                            <option value="mod">Mod</option>
+                                            <option value="jrmod">Jr. Mod</option>
+                                            <option value="srstaff">Senior Staff</option>
+                                            <option value="helper">Helper</option>
+                                            <option value="trial">Trial Staff</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="submit-btn" style="background: #ef4444; color: #fff;" onclick="triggerClickSound()">Commit Data Node Insertion</button>
+                            </form>
+
+                            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 30px 0 20px 0;">
+
+                            <h3 style="color: #f87171;">🗑️ Danger Zone: Remove Node Data</h3>
+                            <form id="adminRemoveForm" onsubmit="removeNodeViaAdminEngine(event)">
+                                <div class="form-grid">
+                                    <div class="input-group">
+                                        <label>Target Username / IGN</label>
+                                        <input type="text" id="rem-ign" class="input-field" placeholder="Target Username..." required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Removal Mode</label>
+                                        <select id="rem-target-type" class="input-field" required>
+                                            <option value="TIER">Remove Player from Tier Leaderboard</option>
+                                            <option value="STAFF">Remove User from Staff Team</option>
+                                            <option value="TEAM">Purge Complete Team Faction</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="submit-btn" style="background: #b91c1c; color: #fff;" onclick="triggerClickSound()">Purge Node Data</button>
+                            </form>
+                        </div>
+
+                        <div class="grid-header-tier">
+                            <div>Rank</div>
+                            <div>Competitor Profile</div>
+                            <div>Registered Active Tiers Matrix</div>
+                        </div>
+                        <div id="tier-rows-data"></div>
+                    </div>
+
+                    <!-- 🛡️ UPGRADED ADVANCED FACTION PORTAL VIEW 🛡️ -->
+                    <div id="view-team" class="hidden">
+                        <div class="form-panel team-accent">
+                            <h3 style="color: #3e8ee2;">🛡️ Public Portal: Register Custom Team Faction</h3>
+                            <form id="teamRegisterForm" onsubmit="registerTeamEngine(event)">
+                                <div class="form-grid">
+                                    <div class="input-group">
+                                        <label>Team Name</label>
+                                        <input type="text" id="p-team" class="input-field" placeholder="e.g. Team Rapist" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Leader IGN</label>
+                                        <input type="text" id="p-ign" class="input-field" placeholder="e.g. danveetwarrior" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Region Meta</label>
+                                        <select id="p-region" class="input-field" required>
+                                            <option value="AS">Asia (AS)</option>
+                                            <option value="EU">Europe (EU)</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Set Join Password</label>
+                                        <input type="password" id="p-password" class="input-field" placeholder="Secret Key..." required>
+                                    </div>
+                                </div>
+                                <button type="submit" id="teamSubmitBtn" class="submit-btn" style="background: #3e8ee2; color: #fff;" onclick="triggerClickSound()">Register Squad Data</button>
+                                <span id="cooldownTimerDisplay" style="margin-left:15px; color:#f87171; font-size:12px; font-weight:700;"></span>
+                            </form>
+                        </div>
+
+                        <div class="grid-header-team">
+                            <div>Pos</div>
+                            <div>Team Name</div>
+                            <div>Owner / Leader</div>
+                            <div>Region</div>
+                            <div>Active Members Roster & Gate</div>
+                        </div>
+                        <div id="team-rows-data"></div>
+                    </div>
+
+                    <div id="view-endwar" class="hidden">
+                        <div class="arena-bracket-container">
+                            <div class="massive-bracket-btn" onclick="triggerClickSound(); alert('Arena Bracket Node Locked.')">
+                                <div class="bracket-meta">🏆 Season 1 Final Arena</div>
+                                <h3 class="bracket-title">The Grand Nether Star Bracket</h3>
+                                <p class="bracket-desc">Active dynamic countdown pending. Click to check records pools distribution logs.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="staff-sidebar-panel">
+                <h3 class="sidebar-title">🛡️ Staff Information</h3>
+                <div id="dynamic-staff-nodes-root"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isAdminLoggedIn = false;
+    const MASTER_KEY = "thunderadmin"; 
+
+    function triggerClickSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'triangle'; 
+            oscillator.frequency.setValueAtTime(140, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.06);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.06);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.07);
+        } catch(e) {}
+    }
+
+    // Seeds Storage Data
+    const defaultDataSeed = [
+        { ign: "CuteCappuccino", score: 35, tiers: ["HT1 (Nethpot)", "LT3 (Diapot)"] },
+        { ign: "danveetwarrior", score: 8, tiers: ["HT4 (DiaSMP)", "LT4 (BuildUHC)"] }
+    ];
+
+    const defaultStaffSeed = [
+        { ign: "TrickyLord", rank: "owner", displayRank: "Owner", tagClass: "role-owner" },
+        { ign: "CuteCappuccino", rank: "coowner", displayRank: "Co-Owner", tagClass: "role-coowner" },
+        { ign: "danveetwarrior", rank: "admin", displayRank: "Admin", tagClass: "role-admin" }
+    ];
+
+    let globalPlayersDatabase = JSON.parse(localStorage.getItem('thunder_smp_players')) || defaultDataSeed;
+    let registeredTeamsList = JSON.parse(localStorage.getItem('thunder_smp_teams')) || [];
+    let globalStaffDatabase = JSON.parse(localStorage.getItem('thunder_smp_staff_list')) || defaultStaffSeed;
+    
+    if(!localStorage.getItem('thunder_smp_players')) {
+        localStorage.setItem('thunder_smp_players', JSON.stringify(globalPlayersDatabase));
+    }
+    if(!localStorage.getItem('thunder_smp_staff_list')) {
+        localStorage.setItem('thunder_smp_staff_list', JSON.stringify(globalStaffDatabase));
+    }
+
+    function evaluateScoreMatrix(tierStr) {
+        if (tierStr.includes("HT1")) return 30;
+        if (tierStr.includes("LT1")) return 25;
+        if (tierStr.includes("HT2")) return 20;
+        if (tierStr.includes("LT2")) return 15;
+        if (tierStr.includes("HT3")) return 10;
+        if (tierStr.includes("LT3")) return 5;
+        if (tierStr.includes("HT4")) return 3;
+        if (tierStr.includes("LT4")) return 2;
+        if (tierStr.includes("HT5")) return 1;
+        if (tierStr.includes("LT5")) return 0;
+        return 0;
+    }
+
+    function toggleFormFieldsBasedOnSelection() {
+        const type = document.getElementById('adm-target-type').value;
+        if(type === 'TIER') {
+            document.getElementById('field-player-mode').classList.remove('hidden');
+            document.getElementById('field-player-tier').classList.remove('hidden');
+            document.getElementById('field-staff-rank').classList.add('hidden');
+        } else {
+            document.getElementById('field-player-mode').classList.add('hidden');
+            document.getElementById('field-player-tier').classList.add('hidden');
+            document.getElementById('field-staff-rank').classList.remove('hidden');
+        }
+    }
+
+    // Multi-Tab Network Sync Engine
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'thunder_smp_players') {
+            globalPlayersDatabase = JSON.parse(e.newValue) || [];
+            compileDatabaseLayouts();
+        }
+        if (e.key === 'thunder_smp_staff_list') {
+            globalStaffDatabase = JSON.parse(e.newValue) || [];
+            compileStaffSidebarNodes();
+        }
+        if (e.key === 'thunder_smp_teams') {
+            registeredTeamsList = JSON.parse(e.newValue) || [];
+            compileTeamsLayouts();
+        }
+    });
+
+    function compileDatabaseLayouts() {
+        globalPlayersDatabase.sort((a, b) => b.score - a.score);
+        const tierRows = document.getElementById('tier-rows-data');
+        if (!tierRows) return;
+        tierRows.innerHTML = "";
+
+        globalPlayersDatabase.forEach((player, index) => {
+            const pos = index + 1;
+            const posClass = pos === 1 ? "rank-1" : pos === 2 ? "rank-2" : "";
+            let badges = "";
+            player.tiers.forEach(t => {
+                let badgeClass = t.includes("HT") ? "badge-ht" : "badge-lt";
+                badges += `<span class="badge ${badgeClass}">${t}</span>`;
+            });
+
+            tierRows.innerHTML += `
+                <div class="row-item-tier">
+                    <div class="rank ${posClass}">#${pos}</div>
+                    <div class="profile">
+                        <img class="avatar" src="https://minotar.net/avatar/${player.ign}/40" onerror="this.src='https://minotar.net/avatar/MHF_Steve/40'">
+                        <div>
+                            <span class="ign">${player.ign}</span>
+                            <span class="sub-info">Points: ${player.score} PTS</span>
+                        </div>
+                    </div>
+                    <div class="badge-container">${badges}</div>
+                </div>`;
+        });
+        compileTeamsLayouts();
+        compileStaffSidebarNodes();
+    }
+
+    function compileStaffSidebarNodes() {
+        const root = document.getElementById('dynamic-staff-nodes-root');
+        if (!root) return;
+        root.innerHTML = "";
+        const rankPriorityMap = { owner: 1, coowner: 2, sradmin: 3, admin: 4, srmod: 5, mod: 6, jrmod: 7, srstaff: 8, helper: 9, trial: 10 };
+        globalStaffDatabase.sort((a, b) => (rankPriorityMap[a.rank] || 99) - (rankPriorityMap[b.rank] || 99));
+        globalStaffDatabase.forEach(staff => {
+            root.innerHTML += `
+                <div class="staff-card-node">
+                    <span class="staff-role-badge ${staff.tagClass}">${staff.displayRank}</span>
+                    <img class="avatar" src="https://minotar.net/avatar/${staff.ign}/40" onerror="this.src='https://minotar.net/avatar/MHF_Steve/40'">
+                    <div>
+                        <div class="ign" style="font-size: 14px;">${staff.ign}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">@${staff.ign.toLowerCase()}</div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // 🛡️ COMPILING THE ADVANCED ROSTER FACTION VIEW WITH MEMBERS 🛡️
+    function compileTeamsLayouts() {
+        const teamRows = document.getElementById('team-rows-data');
+        if (!teamRows) return;
+        if (registeredTeamsList.length === 0) {
+            teamRows.innerHTML = `<div class="empty-state">⚠️ No active team factions registered yet.</div>`;
+            return;
+        }
+        teamRows.innerHTML = "";
+        registeredTeamsList.forEach((team, idx) => {
+            const pos = idx + 1;
+            const posClass = pos === 1 ? "rank-1" : pos === 2 ? "rank-2" : "";
+            
+            let memberBadges = `<span class="badge badge-member" style="border-color:#ffaa00; color:#ffaa00;">👑 ${team.leader}</span>`;
+            if(team.members && team.members.length > 0) {
+                team.members.forEach(mem => {
+                    memberBadges += `<span class="badge badge-member">👤 ${mem}</span>`;
+                });
+            }
+
+            teamRows.innerHTML += `
+                <div class="row-item-team">
+                    <div class="rank ${posClass}">#${pos}</div>
+                    <div class="ign" style="color: #3e8ee2; font-size:15px;">${team.teamName}</div>
+                    <div class="profile">
+                        <img class="avatar" src="https://minotar.net/avatar/${team.leader}/40" onerror="this.src='https://minotar.net/avatar/MHF_Steve/40'">
+                        <span class="ign" style="font-size:14px;">${team.leader}</span>
+                    </div>
+                    <div><span class="badge badge-lt">${team.region}</span></div>
+                    <div>
+                        <div class="badge-container" style="margin-bottom: 10px;">${memberBadges}</div>
+                        <button class="join-team-btn" onclick="triggerClickSound(); joinTeamRosterMatrix('${team.teamName}')">➕ Join Faction</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // 🔑 PASSWORD INTERLOCK METHOD FOR FACTION MEMBERS 🔑
+    function joinTeamRosterMatrix(teamName) {
+        const targetTeam = registeredTeamsList.find(t => t.teamName.toLowerCase() === teamName.toLowerCase());
+        if(!targetTeam) return;
+
+        const typedPassword = prompt(`Enter Password token to join "${targetTeam.teamName}":`);
+        if (typedPassword === null) return; 
+
+        if (typedPassword === targetTeam.password) {
+            const userIGN = prompt("Enter your personal Minecraft IGN / Username:");
+            if(!userIGN || userIGN.trim() === "") {
+                alert("Invalid IGN Entry.");
+                return;
+            }
+            
+            if(!targetTeam.members) targetTeam.members = [];
+            
+            if(targetTeam.leader.toLowerCase() === userIGN.trim().toLowerCase() || targetTeam.members.map(m => m.toLowerCase()).includes(userIGN.trim().toLowerCase())) {
+                alert("You are already indexed inside this faction roster!");
+                return;
+            }
+
+            targetTeam.members.push(userIGN.trim());
+            localStorage.setItem('thunder_smp_teams', JSON.stringify(registeredTeamsList));
+            alert(`Access Granted! Welcome to ${targetTeam.teamName}, ${userIGN}.`);
+            compileTeamsLayouts();
+        } else {
+            alert("🔒 Access Denied. Invalid Password Token Pattern Match.");
+        }
+    }
+
+    // ⏱️ ANTI-SPAM ANTI-LAG COOLDOWN SYSTEM ENGINE ⏱️
+    function runRegistrationCooldown() {
+        const btn = document.getElementById('teamSubmitBtn');
+        const display = document.getElementById('cooldownTimerDisplay');
+        let timeLeft = 60;
+
+        btn.disabled = true;
+        display.innerText = `⏱️ System Cool-down Active: ${timeLeft}s`;
+
+        const countdown = setInterval(() => {
+            timeLeft--;
+            display.innerText = `⏱️ System Cool-down Active: ${timeLeft}s`;
+            if(timeLeft <= 0) {
+                clearInterval(countdown);
+                btn.disabled = false;
+                display.innerText = "";
+            }
+        }, 1000);
+    }
+
+    function registerTeamEngine(event) {
+        event.preventDefault();
+        const leader = document.getElementById('p-ign').value.trim();
+        const region = document.getElementById('p-region').value;
+        const teamName = document.getElementById('p-team').value.trim();
+        const password = document.getElementById('p-password').value;
+
+        if (!leader || !teamName || !password) return;
+
+        const exists = registeredTeamsList.some(t => t.teamName.toLowerCase() === teamName.toLowerCase());
+        if(exists) {
+            alert("A team with this identity configuration layout already exists inside dataset.");
+            return;
+        }
+
+        registeredTeamsList.push({ leader, region, teamName, password, members: [] });
+        localStorage.setItem('thunder_smp_teams', JSON.stringify(registeredTeamsList));
+        
+        document.getElementById('teamRegisterForm').reset();
+        compileTeamsLayouts();
+        runRegistrationCooldown();
+    }
+
+    function renderViewChannel(viewKey) {
+        document.querySelectorAll('.huge-option-card').forEach(card => card.classList.remove('selected-card'));
+        const cardElem = document.getElementById(`card-${viewKey}`);
+        if(cardElem) cardElem.classList.add('selected-card');
+
+        document.getElementById('view-tier').classList.add('hidden');
+        document.getElementById('view-team').classList.add('hidden');
+        document.getElementById('view-endwar').classList.add('hidden');
+        document.getElementById(`view-${viewKey}`).classList.remove('hidden');
+    }
+
+    function toggleAdminLogin() {
+        if (!isAdminLoggedIn) {
+            const pass = prompt("Enter Master Secure Administration Key:");
+            if (pass === MASTER_KEY) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLogBtn').innerText = "🔒 Admin Logout";
+                document.getElementById('adminTierFormModule').classList.remove('hidden');
+                alert("Matrix Node Access Granted.");
+            } else {
+                alert("Incorrect Encryption Entry.");
+            }
+        } else {
+            isAdminLoggedIn = false;
+            document.getElementById('adminLogBtn').innerText = "⚙️ Admin Login";
+            document.getElementById('adminTierFormModule').classList.add('hidden');
+        }
+    }
+
+    function addNodeViaAdminEngine(event) {
+        event.preventDefault();
+        const ign = document.getElementById('adm-ign').value.trim();
+        const type = document.getElementById('adm-target-type').value;
+
+        if (!ign) return;
+
+        if (type === 'TIER') {
+            const mode = document.getElementById('adm-mode').value;
+            const tierValue = document.getElementById('adm-tier').value;
+            const cleanTierString = `${tierValue} (${mode})`;
+            const itemScore = evaluateScoreMatrix(tierValue);
+
+            const recordMatch = globalPlayersDatabase.find(p => p.ign.toLowerCase() === ign.toLowerCase());
+            if (recordMatch) {
+                if (!recordMatch.tiers.includes(cleanTierString)) {
+                    recordMatch.tiers.push(cleanTierString);
+                }
+                recordMatch.score += itemScore;
+            } else {
+                globalPlayersDatabase.push({ ign: ign, score: itemScore, tiers: [cleanTierString] });
+            }
+            localStorage.setItem('thunder_smp_players', JSON.stringify(globalPlayersDatabase));
+        } else {
+            const rank = document.getElementById('adm-staff-rank').value;
+            const selectElem = document.getElementById('adm-staff-rank');
+            const displayRank = selectElem.options[selectElem.selectedIndex].text;
+            const tagClass = `role-${rank}`;
+
+            const staffMatch = globalStaffDatabase.find(s => s.ign.toLowerCase() === ign.toLowerCase());
+            if (staffMatch) {
+                staffMatch.rank = rank; staffMatch.displayRank = displayRank; staffMatch.tagClass = tagClass;
+            } else {
+                globalStaffDatabase.push({ ign, rank, displayRank, tagClass });
+            }
+            localStorage.setItem('thunder_smp_staff_list', JSON.stringify(globalStaffDatabase));
+        }
+
+        document.getElementById('adminPlayerForm').reset();
+        toggleFormFieldsBasedOnSelection();
+        compileDatabaseLayouts();
+    }
+
+    function removeNodeViaAdminEngine(event) {
+        event.preventDefault();
+        const ign = document.getElementById('rem-ign').value.trim();
+        const type = document.getElementById('rem-target-type').value;
+
+        if (!ign) return;
+
+        if (type === 'TIER') {
+            globalPlayersDatabase = globalPlayersDatabase.filter(p => p.ign.toLowerCase() !== ign.toLowerCase());
+            localStorage.setItem('thunder_smp_players', JSON.stringify(globalPlayersDatabase));
+        } else if (type === 'STAFF') {
+            globalStaffDatabase = globalStaffDatabase.filter(s => s.ign.toLowerCase() !== ign.toLowerCase());
+            localStorage.setItem('thunder_smp_staff_list', JSON.stringify(globalStaffDatabase));
+        } else {
+            registeredTeamsList = registeredTeamsList.filter(t => t.teamName.toLowerCase() !== ign.toLowerCase());
+            localStorage.setItem('thunder_smp_teams', JSON.stringify(registeredTeamsList));
+            alert(`Team Faction "${ign}" wiped from server records.`);
+        }
+
+        document.getElementById('adminRemoveForm').reset();
+        compileDatabaseLayouts();
+    }
+
+    function igniteSparkCoreEmitter() {
+        const emitter = document.getElementById('sparks');
+        if (!emitter) return;
+        setInterval(() => {
+            const spark = document.createElement('div');
+            spark.className = 'spark';
+            spark.style.left = Math.random() * 30 + 5 + 'px';
+            spark.style.animationDelay = Math.random() * 1.5 + 's';
+            spark.style.width = spark.style.height = Math.random() * 3 + 2 + 'px';
+            emitter.appendChild(spark);
+            setTimeout(() => spark.remove(), 3000);
+        }, 350);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        compileDatabaseLayouts();
+        igniteSparkCoreEmitter();
+    });
+</script>
+</body>
+</html>
